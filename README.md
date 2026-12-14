@@ -2,7 +2,7 @@
 
 로봇응용시스템 Term Project · 컴퓨터공학전공 20231073 정지유
 
-[발표자료 열기](https://jungjiyu.github.io/robot-presentation/) · [PDF 보기](https://jungjiyu.github.io/robot-presentation/presentation.pdf)
+[발표자료 열기](https://jungjiyu.github.io/circle-tracking-under-equal-area-occlusions/) · [PDF 보기](https://jungjiyu.github.io/circle-tracking-under-equal-area-occlusions/presentation.pdf)
 
 원판을 한쪽에서 가릴 때와 중앙을 띠 모양으로 가릴 때의 위치 추적 오차를 비교했습니다. 128개 합성 영상에 동일한 등속 칼만 필터를 적용하고, 다섯 가지 측정 규칙에 따른 오차와 보정률을 분석했습니다.
 
