@@ -1,0 +1,11 @@
+PASS
+MATLAB 26.1.0.3276743 (R2026a) Update 3 (PCWIN64)
+Executable: C:\Program Files\MATLAB\R2026a\bin\matlab.exe
+Command: matlab -batch "run_experiment"
+Trial rows: 640
+Frame rows: 40960
+Maximum absolute x difference (px): 5.6843418860808015e-14
+Maximum absolute y difference (px): 1.9895196601282805e-13
+Maximum absolute RMSE difference (px): 1.1013412404281553e-13
+Maximum absolute update-rate difference: 0
+Frame update mismatches: 0

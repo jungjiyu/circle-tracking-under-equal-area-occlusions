@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>동일 가림률에서 가림 형태에 따른 원형 물체 추적 오차 분석</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#151515;font-family:"Liberation Serif","Times New Roman","Noto Serif CJK KR","Noto Serif KR","Batang",serif,serif;font-size:9.5pt;line-height:1.5}
+.page{width:210mm;height:297mm;position:relative;padding:20mm 21mm;break-after:page}.page:last-child{break-after:auto}
+h1,h2,p,figure{margin:0}.title{text-align:center}.title h1{font:700 19pt/1.34 "Noto Serif CJK KR","Noto Serif KR","Batang",serif;letter-spacing:-.65pt}.engtitle{font-size:16pt;line-height:1.13;font-weight:bold;margin:5pt 0 6pt}.authors{font-size:11pt;line-height:1.35}
+.abstract{margin:10pt 10mm 0;font-size:10pt;line-height:1.24;text-align:justify}.abstract b{font:700 8.5pt "Liberation Sans","Arial"}.keywords{margin-top:9pt}.columns{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.first{margin-top:19pt}
+h2{text-align:center;font:700 11pt/1.3 "Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;margin:9pt 0 7pt}article>h2:first-child{margin-top:0}
+p.body{text-align:justify;text-indent:1em;line-height:1.49;word-break:normal;overflow-wrap:break-word}
+h3{font-size:9.5pt;margin:7pt 0 2pt}.math{text-align:center;margin:5pt 0;font-size:10pt}.eqn{float:right}
+figure{margin:6pt 0 5pt}img{display:block;width:100%}figcaption,.tcap{font:9pt/1.22 "Liberation Serif","Times New Roman";margin-top:3pt}
+.tcap{margin:5pt 0;text-align:center}.tcap strong{display:block;text-align:left}table{width:100%;border-collapse:collapse;font:9pt/1.22 "Liberation Serif","Times New Roman";font-variant-numeric:tabular-nums}
+th,td{padding:3pt 1pt;text-align:right}th{border-top:1.1pt solid;border-bottom:.5pt solid}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:1pt solid}tr.group td{border-top:.3pt solid #aaa}
+.aff{border-top:.45pt solid #333;font:7.5pt/1.35 "Liberation Sans","Arial";margin-top:8pt;padding:3pt 0 0}.refs{font:9pt/1.25 "Liberation Serif","Times New Roman";padding-left:15pt;text-indent:-15pt;margin:4pt 0;overflow-wrap:anywhere}
+.num{position:absolute;bottom:8mm;left:0;right:0;text-align:center;font-size:8pt}
+</style>
+<section class="page">
+<header class="title"><h1>동일 가림률에서 가림 형태에 따른<br>원형 물체 추적 오차 분석</h1>
+<div class="engtitle">Tracking a Circular Target under Equal-Area Occlusions<br>of Different Shapes</div><div class="authors">정지유<sup>1</sup><br>Jung Jiyu<sup>1</sup></div></header>
+<div class="abstract"><p><b>Abstract:</b> <span id="abstract">The visible centroid of a circular target can shift during occlusion even when the target remains stationary. We tested whether two screens that hide the same number of target pixels produce different tracking errors. Sixteen paired synthetic trials combined a one-sided screen or a centered strip with four occlusion levels. Five measurement policies shared the same constant-velocity Kalman filter. At 50% occlusion, centroid tracking gave mean position RMSEs of 6.10 pixels for the one-sided screen and 0.63 pixels for the strip. A fixed-radius fit to the visible outer contour gave 0.63 pixels in both cases. At 90% one-sided occlusion, rejecting fits with poor angular coverage increased the error from 0.65 to 11.66 pixels. These results show that visible area alone does not determine centroid bias and that a conservative rejection rule can be costly on a curved trajectory. The findings apply to segmented disks of fixed size with image-plane jitter and a separately identifiable screen.</span></p>
+<p class="keywords"><b>Keywords:</b> Partial occlusion, Centroid bias, Circle fitting, Kalman filter, Object tracking</p></div>
+<div class="columns first"><article>
+<h2>1. 서 론</h2>
+<p class="body">영상에서 공으로 분류된 픽셀의 평균 좌표(도심)를 공의 위치로 사용하면 정지한 공도 왼쪽 절반을 가리는 순간 오른쪽으로 움직인 것처럼 보인다. 왼쪽 픽셀이 측정에서 빠지면서 평균 좌표가 오른쪽으로 치우치기 때문인데, 같은 수의 픽셀을 가리더라도 공의 중앙을 지나는 띠로 가리면 양쪽에 남은 픽셀이 균형을 이루어 도심은 원래 중심 가까이에 머문다[Fig. 1].</p>
+<figure><img src="figures/fig1_masks.png"><figcaption>[Fig. 1] The same frame under two 50% occlusions. The circle marks the true center and the cross marks the visible centroid. Gray denotes the screen.</figcaption></figure>
+<p class="body">Frosio와 Borghese는 가림막의 경계가 원의 윤곽에 섞일 때 중심 추정이 왜곡되는 문제를 다루었고[1], Al-Sharadqah와 Chernov는 관측 오차가 원을 맞추는 과정에 미치는 영향을 분석했다[2]. 본 연구에서는 같은 영상에서 동일한 수의 픽셀을 한쪽 또는 중앙에서 가리는 방식으로 가림 형태에 따른 위치 측정의 편향을 비교하고 이 차이가 움직이는 공의 추적 오차로 어떻게 이어지는지 살펴보았다.</p>
+<div class="aff">1. Undergraduate Student, Department of Computer Engineering,<br>Kumoh National Institute of Technology, Gumi, Korea (libraryofjiyu@gmail.com).</div>
+</article><article>
+<h2>2. 측정과 추적 방법</h2>
+<h3>2.1 보이는 영역의 중심과 원호 복원</h3>
+<p class="body">반지름 r인 원판의 한쪽 절반을 가리면 남은 반원의 도심은 원래 중심에서 4r/(3π)만큼 벗어나므로 이 실험에서 사용한 반지름 14 px의 공은 위치가 그대로여도 한 프레임에서 약 5.94 px 치우쳐 측정된다. 반면 남은 영역이 중심 대칭이면 도심의 이론적 이동량은 0이어서 보이는 면적이 같아도 가림의 대칭성에 따라 측정 오차가 달라진다.</p>
+<p class="body">도심은 공의 한쪽을 가리면 보이는 쪽으로 치우치지만, 남은 원호의 각 점은 여전히 공의 중심에서 반지름만큼 떨어져 있으므로 이 관계를 이용해 중심을 추정할 수 있다. 이를 위해 공이 온전히 보이는 첫 프레임에서 도심과 경계 픽셀 사이의 평균 거리를 반지름 r₀로 정하고 공이 가려진 프레임에서는 가림막이 만든 경계가 원호에 섞이지 않도록 3×3 이웃에 가림막 픽셀이 있는 경계점을 제외했다. 남은 점 pᵢ에 선형 최소제곱법으로 원을 맞춰 얻은 중심을 초깃값으로 삼은 뒤 각 점에서 중심 후보 c까지의 거리와 r₀의 차이를 제곱해 더한 값[식 (1)]이 작아지도록 가우스–뉴턴 방법으로 중심을 최대 8회 조정했다.</p>
+<div class="math">ĉ = arg min<sub>c</sub> ∑ᵢ (‖pᵢ − c‖ − r₀)² <span class="eqn">(1)</span></div>
+<h3>2.2 같은 필터에 넣는 다섯 가지 측정 규칙</h3>
+<p class="body">가림 구간에서 측정값을 선택하는 방식이 추적 오차에 미치는 영향을 비교하기 위해 다섯 방법 모두 첫 측정 위치와 속도 0에서 출발하는 등속 칼만 필터[3]로 매 프레임 위치와 속도 (x, y, vₓ, vᵧ)를 예측했다. 축별 가속도 잡음과 위치 측정 잡음의 표준편차도 각각 0.15 px/frame²와 0.70 px로 고정해 같은 영상을 추적할 때에는 필터에 어떤 측정값을 반영하는지만 달라지도록 했다.</p>
+</article></div><div class="num">1</div></section>
+<section class="page"><div class="columns"><article>
+<p class="body">보이는 면적이 첫 프레임의 95% 미만으로 줄어든 구간에서는 도심을 계속 사용하는 경우(C), 측정 없이 예측만 하는 경우(P), 원호에서 복원한 중심으로 보정하는 경우(F)를 비교했다. 여기에 복원한 중심을 선별적으로 사용하는 두 방법을 더해 면적 기준(A)에서는 첫 프레임 면적의 60% 이상이 보일 때만 보정하고 방향 기준(G)에서는 원호의 방향 점수가 0.14 이상일 때만 보정했다. 방향 점수는 경계점 n개에서 복원한 중심을 향하는 단위벡터를 한 행씩 쌓은 행렬 J로부터 JᵀJ/n의 최소 고유값을 구한 것으로, 벡터들이 한 축에 몰려 그 축에 수직인 중심 이동을 구별하기 어려우면 0에 가까워지고 여러 방향에 고르게 분포하면 0.5에 가까워진다.</p>
+
+<h2>3. 실험 조건 및 결과</h2>
+<p class="body">112×80 픽셀의 합성 영상에서 반지름 14 px인 원판이 위아래로 굽은 경로를 따라 오른쪽으로 이동하도록 하고 총 64프레임 중 21~48번째 프레임에 가림막을 적용했다. 가림 형태의 영향만 비교할 수 있도록 한쪽 가림에서는 가림 방향으로 투영한 좌표가 작은 픽셀부터, 중앙 띠 가림에서는 그 좌표의 절댓값이 작은 픽셀부터 같은 수만큼 가렸다. 궤적의 위상과 가림막 방향, 중심 좌표에 더한 관측 잡음(축별 표준편차 0.70 px)은 16회 반복마다 새로 정하되 같은 반복의 모든 가림 조건에서 공유했으며, 실제 중심 좌표는 영상 생성과 오차 계산에만 사용했다.</p>
+<p class="body">가림률 네 단계와 가림 형태 두 가지를 조합한 128개 영상에 다섯 방법을 적용한 뒤 각 영상의 가림 구간 28프레임에서 구한 2차원 위치의 평균제곱근오차(RMSE)를 16회 반복에 걸쳐 평균했다[Table 1]. Windows 11 Education(64비트)의 MATLAB R2026a Update 3에서 계산한 값을 Python 참조값과 대조한 결과 640개 실험의 RMSE와 보정률 및 40,960개 프레임별 위치 추정값이 허용오차 안에서 일치했으며 프레임별 보정 여부도 모두 같았다.</p>
+<div class="tcap"><strong>[Table 1]</strong> MEAN TRACKING RMSE DURING OCCLUSION (PX)</div>
+<table><thead><tr><th>Mask / %</th><th>C</th><th>P</th><th>A</th><th>F</th><th>G</th></tr></thead><tbody id="results">
+<tr class="group"><td>Side / 25</td><td>3.20</td><td>12.52</td><td>0.63</td><td>0.63</td><td>0.63</td></tr>
+<tr class=""><td>Side / 50</td><td>6.10</td><td>12.52</td><td>12.52</td><td>0.63</td><td>0.63</td></tr>
+<tr class=""><td>Side / 75</td><td>9.27</td><td>12.52</td><td>12.52</td><td>0.63</td><td>0.63</td></tr>
+<tr class=""><td>Side / 90</td><td>11.57</td><td>12.52</td><td>12.52</td><td>0.65</td><td>11.66</td></tr>
+<tr class="group"><td>Strip / 25</td><td>0.63</td><td>12.52</td><td>0.63</td><td>0.63</td><td>0.63</td></tr>
+<tr class=""><td>Strip / 50</td><td>0.63</td><td>12.52</td><td>12.52</td><td>0.63</td><td>0.63</td></tr>
+<tr class=""><td>Strip / 75</td><td>0.63</td><td>12.52</td><td>12.52</td><td>0.63</td><td>0.71</td></tr>
+<tr class=""><td>Strip / 90</td><td>0.66</td><td>12.52</td><td>12.52</td><td>0.63</td><td>12.52</td></tr>
+</tbody></table>
+<p class="body" style="margin-top:6pt">공을 절반 가렸을 때 도심법의 평균 RMSE는 한쪽 가림에서 6.10 px, 중앙 띠 가림에서 0.63 px였으며 같은 궤적끼리 짝지어 비교한 16회 반복에서 한쪽 가림의 오차가 평균 5.47 px 더 컸다(t 분포 기반 95% 신뢰구간 5.40~5.55 px). 한쪽 가림에서는 가린 면적이 넓어질수록 도심법의 오차도 커졌지만[Fig. 2] 원호로 중심을 복원하면 공을 절반 가린 두 조건에서 모두 평균 0.63 px의 오차를 보였다.</p>
+</article><article>
+<figure style="margin-top:0"><img src="figures/fig2_rmse.png"><figcaption>[Fig. 2] Mean tracking RMSE by occluded area. The strip-centroid and both arc-fit curves overlap near the bottom.</figcaption></figure>
+<p class="body">가림률이 50% 이상일 때 면적 기준은 가림 구간 내내 보정을 생략해 예측법과 같은 12.52 px의 오차를 보인 반면, 방향 기준은 50% 가림에서도 원호를 모두 사용했다. 그러나 공의 한쪽을 90% 가리자 방향 기준도 가림 프레임의 5.1%에서만 보정했고 그 결과 같은 영상에서 원호를 계속 사용하면 0.65 px였던 평균 오차가 11.66 px로 커졌다. [Fig. 3]을 보면 보정이 끊긴 뒤에도 공은 굽은 경로를 따라 움직이는데 필터는 마지막으로 추정한 속도로 직선 운동을 예측하므로 두 위치가 점차 벌어지는 과정을 확인할 수 있다.</p>
+<figure><img src="figures/fig3_timeline.png"><figcaption>[Fig. 3] Framewise error for trial 1 with 90% one-sided occlusion. Shading marks the 28 affected frames.</figcaption></figure>
+<h2>4. 결 론</h2>
+<p class="body">같은 수의 픽셀을 가려도 남은 영역의 대칭성에 따라 도심의 편향과 추적 오차가 달라졌으며, 공의 반지름이 일정하고 가림막과 공의 경계를 구별할 수 있는 이번 실험에서는 짧게 남은 원호도 중심 추정에 도움이 되었다. 특히 공이 굽은 경로를 따를 때는 방향 점수가 낮은 원호를 계속 사용한 경우보다 보정을 생략하고 등속 예측에 의존한 경우에 오차가 더 컸다. 이러한 경향이 실제 영상에서도 유지되는지 확인하려면 카메라와의 거리에 따른 공의 크기 변화뿐 아니라 움직임에 의한 흐림이나 공과 가림막을 잘못 분할했을 때의 영향도 함께 살펴볼 필요가 있다.</p>
+<h2>References</h2>
+<p class="refs">[1] I. Frosio and N. A. Borghese, “Real-time accurate circle fitting with occlusions,” <i>Pattern Recognition</i>, vol. 41, no. 3, pp. 1041–1055, 2008. doi:10.1016/j.patcog.2007.08.011.</p>
+<p class="refs">[2] A. Al-Sharadqah and N. Chernov, “Error analysis for circle fitting algorithms,” <i>Electronic Journal of Statistics</i>, vol. 3, pp. 886–911, 2009. doi:10.1214/09-EJS419.</p>
+<p class="refs">[3] R. E. Kalman, “A new approach to linear filtering and prediction problems,” <i>Journal of Basic Engineering</i>, vol. 82, no. 1, pp. 35–45, 1960. doi:10.1115/1.3662552.</p>
+</article></div><div class="num">2</div></section></html>
